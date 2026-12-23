@@ -31,7 +31,6 @@ tasks).
 
 | Benchmark             | Script name                | Data               |
 |-----------------------|----------------------------|--------------------|
-| PyTorch synthetic     | `pytorch-synthetic.sh`     | synthetic          |
 | PyTorch DDP           | `pytorch-ddp.sh`           | synthetic/ImageNet |
 | PyTorch DDP Lightning | `pytorch-ddp-lightning.sh` | synthetic/ImageNet |
 | PyTorch DeepSpeed     | `pytorch-deepspeed.sh`     | synthetic/ImageNet |
@@ -41,36 +40,6 @@ tasks).
 
 The different benchmarks are described below in more detail. 
 
-
-### PyTorch synthetic
-
-Originally based on [Horovod's example script with the same name][1]. Note that
-the original script used a single fixed random batch which was feed to the
-network again and again. Some systems and setups are able to optimize this
-scenario giving very unrealistic results. We have modified the script to
-generate a new random batch each time.
-
-Runs with "resnet50" model by default, but also supports "inception_v3" and
-other [models from torchvision.models][2].
-
-Run example with single GPU:
-
-```bash
-sbatch slurm/mahti-gpu1.sh pytorch-synthetic.sh
-```
-
-Run example with 4 GPUs. Note that you can also add arguments to be given to
-the Python script:
-
-```bash
-sbatch slurm/mahti-gpu4.sh pytorch-synthetic.sh --batch-size=32
-```
-
-Using 8 GPUs (i.e., 2 nodes) with Horovod and MPI (*not supported in newer PyTorch installations*):
-
-```bash
-sbatch slurm/mahti-gpu8-mpi.sh pytorch-synthetic.sh
-```
 
 ## PyTorch DDP
 
