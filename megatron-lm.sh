@@ -43,7 +43,7 @@ srun torchrun $DIST_OPTS --nnodes=$SLURM_NNODES --nproc_per_node=$NUM_GPUS \
      --seq-length $SEQ_LENGTH \
      --max-position-embeddings $SEQ_LENGTH \
      --micro-batch-size $MICRO_BATCH_SIZE \
-     --global-batch-size $(( MICRO_BATCH_SIZE * NUM_GPUS )) \
+     --global-batch-size $(( MICRO_BATCH_SIZE * SLURM_NNODES * NUM_GPUS )) \
      --train-iters 1000 \
      --lr 1.5e-4 \
      --min-lr 1.0e-5 \
