@@ -10,6 +10,12 @@ if [ "$SLURM_NNODES" -gt 1 ]; then
     DIST_OPTS="--rdzv_id=$SLURM_JOB_ID --rdzv_backend=c10d --rdzv_endpoint=$RDZV_HOST:$RDZV_PORT"
 fi
 
+if [ "$SLURM_NTASKS" -ne "$SLURM_NNODES" ]; then
+    echo "ERROR: this script needs to be run as one task per node."
+    echo "SLURM_NNODES = $SLURM_NNODES != SLURM_NTASKS = $SLURM_NTASKS"
+    exit 1
+fi
+
 ## Example adapted from: https://docs.nvidia.com/megatron/training-examples
 
 export CUDA_DEVICE_MAX_CONNECTIONS=1
