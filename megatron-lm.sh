@@ -3,9 +3,11 @@
 # cd benchmarks
 # git clone -b core_v0.19.2 https://github.com/nvidia/megatron-lm
 
+DIST_OPTS=""
 if [ "$SLURM_NNODES" -gt 1 ]; then
-    echo "ERROR: multiple nodes not supported yet."
-    exit 1
+    export RDZV_HOST=$(hostname)
+    export RDZV_PORT=29400
+    DIST_OPTS="--rdzv_id=$SLURM_JOB_ID --rdzv_backend=c10d --rdzv_endpoint=$RDZV_HOST:$RDZV_PORT"
 fi
 
 ## Example adapted from: https://docs.nvidia.com/megatron/training-examples
@@ -27,11 +29,13 @@ SEQ_LENGTH=8192
 MICRO_BATCH_SIZE=2
 
 TENSOR_MODEL_PARALLEL_SIZE=2
-PIPELINE_MODEL_PARALLEL_SIZE=2
+PIPELINE_MODEL_PARALLEL_SIZE=1
 
-srun torchrun --nproc_per_node=$NUM_GPUS $PRETRAIN_GPT \
+srun torchrun $DIST_OPTS --nnodes=$SLURM_NNODES --nproc_per_node=$NUM_GPUS \
+     $PRETRAIN_GPT \
      --tensor-model-parallel-size $TENSOR_MODEL_PARALLEL_SIZE \
      --pipeline-model-parallel-size $PIPELINE_MODEL_PARALLEL_SIZE \
+     --use-distributed-optimizer \
      --num-workers 10 \
      --num-layers $NUM_LAYERS \
      --hidden-size $HIDDEN_SIZE \
@@ -50,4 +54,6 @@ srun torchrun --nproc_per_node=$NUM_GPUS $PRETRAIN_GPT \
      --bf16 \
      --mock-data \
      --log-interval 10 \
-     --eval-interval 1000
+     --eval-interval 1000 \
+     --log-throughput \
+     --overlap-grad-reduce --overlap-param-gather

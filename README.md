@@ -35,8 +35,9 @@ tasks).
 | PyTorch DDP Lightning | `pytorch-ddp-lightning.sh` | synthetic/ImageNet |
 | PyTorch DeepSpeed     | `pytorch-deepspeed.sh`     | synthetic/ImageNet |
 | run_clm               | `pytorch-clm.sh`           | WikiText-2         |
+| Megatron-LM           | `megatron-lm.sh`           | synthetic          |
 | TensorFlow CNN        | `tensorflow-cnn.sh`        | synthetic/ImageNet |
-| TensorFlow Dist	| `tensorflow-dist.sh`      | synthetic          |
+| TensorFlow Dist       | `tensorflow-dist.sh`       | synthetic          |
 
 The different benchmarks are described below in more detail. 
 
@@ -102,7 +103,7 @@ sbatch slurm/puhti-gpu4.sh pytorch-deepspeed.sh
 sbatch slurm/puhti-gpu8-mpi.sh pytorch-deepspeed.sh --data
 ```
 
-### run_clm
+## run_clm
 
 Fine-tuning GPT-like model on WikiText-2, directly from [Huggingface
 Language modeling
@@ -122,7 +123,35 @@ Run example with two full nodes GPUs (in this case 16 GPUs on LUMI):
 sbatch slurm/lumi-gpu16.sh pytorch-clm.sh
 ```
 
+## Megatron-LM
 
+Runs LLM model training with Megatron-LM, adapted from the [Megatron
+training
+examples](https://docs.nvidia.com/megatron/training-examples).
+
+The first time you need to clone Megatron-LM:
+
+```bash
+cd benchmarks
+git clone -b core_v0.19.2 https://github.com/nvidia/megatron-lm
+cd ..
+```
+
+Run example with a full node on Roihu:
+
+```bash
+sbatch slurm/roihu-gpu4.sh megatron-lm.sh
+```
+
+Run example with two nodes on Roihu:
+
+```bash
+sbatch slurm/roihu-gpu8.sh megatron-lm.sh
+```
+
+Check the throughput per GPU value `throughput per GPU
+(TFLOP/s/GPU)`. On 23.12.2026, we got around 376 on a single node and
+340 on two nodes on Roihu using the `python-pytorch/2.13` module.
 
 ## TensorFlow CNN
 
